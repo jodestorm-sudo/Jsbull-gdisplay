@@ -1,8 +1,8 @@
 # Exact display research: SMP900-VA03 / SW-900VA family
 
-The user's display was identified as SMP900-VA03, an SW900-VA / SMP900-style unit with a five-wire connector: red, black, blue, green and yellow.
+The physical rear label supplied by the user reads **Model: SW900-VA03** and **Serial: 250707ESK002D**. The display has a five-wire connector: red, black, blue, green and yellow.
 
-The closest matching manufacturer documentation located is the SCWIL SW-900VA manual, Protocol: Lithium II, Version V6.03. The family and connector match the description, but the manual does not print the SMP900-VA03 suffix. This is a strong family match, not proof of identical firmware.
+The closest matching manufacturer documentation located is the SCWIL SW-900VA manual, Protocol: Lithium II, Version V6.03. The SW900-VA family match is useful, but the rear label does not expose the manual's two-digit protocol-code field. This is not proof of identical packet firmware.
 
 Official manual:
 https://www.sciwil.com/wp-content/uploads/User%20Manual%20SW-900VA_Protocol%202_%20V6.03.pdf
@@ -82,7 +82,7 @@ Manual operation: hold Plus and Minus to enter/exit settings; Plus/Minus changes
 These display codes are not yet mapped to wire-protocol bytes.
 
 ## Serial-code clue
-The rear serial label has fields like 111 22 333333 555 6666 36V. Field 22 is the Protocol Code. The SMP900-VA03 suffix does not establish this two-digit code. Read it from the actual rear label.
+The manual describes a serial-code layout with a two-digit protocol-code field. The user's actual rear label contains only Model SW900-VA03 and Serial 250707ESK002D; no separate protocol-code field is printed. Do not keep asking for a code that is not present.
 
 ## UART packet evidence and limits
 The SCWIL manual confirms UART by default but publishes no baud, bit framing, packet lengths, command IDs, byte meanings, checksum, polling interval or electrical output topology.
