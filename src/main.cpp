@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <string.h>
 #include "bridge_config.h"
 #include "sw900_display.h"
 
