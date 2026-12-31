@@ -1,9 +1,13 @@
 # JSBull GDisplay Bridge
 
-ESP32 firmware development project for the JSBull TD228-2 controller and the user's SMP900-VA03 / SW900-VA-family display.
+ESP32 firmware development project for the JSBull TD228-2 controller and the user's **SW900-VA03** display.
 
 ## Target display
-The display is identified as SMP900-VA03. The closest matching manufacturer manual is SCWIL SW-900VA, Protocol: Lithium II, V6.03. See docs/sw900-lithium-ii.md.
+The physical rear label reads:
+- Model: SW900-VA03
+- Serial: 250707ESK002D
+
+The closest matching manufacturer manual located is SCWIL SW-900VA, Protocol: Lithium II, V6.03. This is a family/manual match, not proof that every packet detail is identical. See docs/sw900-lithium-ii.md.
 
 Lithium II is not assumed to be generic No.2 / China. The manual confirms UART by default but does not publish packet framing or baud. The 9600 baud / 14-byte XOR evidence comes from a separate SW900 reverse-engineering project and remains a candidate pending capture from this exact display.
 
@@ -11,8 +15,8 @@ Lithium II is not assumed to be generic No.2 / China. The manual confirms UART b
 - Captures controller-to-display traffic on green/display RX.
 - Captures display-to-controller traffic on yellow/display TX.
 - Uses 9600 8N1 as a configurable candidate.
-- Recognises candidate 14-byte XOR-valid packets on controller-to-display traffic.
-- Logs raw bytes and candidate frames.
+- Recognises candidate 14-byte XOR-valid packets on controller-to-display traffic only.
+- Logs raw bytes from both UART directions and candidate frames.
 - Keeps all transmission disabled.
 
 It does not yet decode verified Lithium II telemetry or translate messages to the JSBull controller. No exact packet-field map has been verified for this display revision.
@@ -33,7 +37,7 @@ It does not yet decode verified Lithium II telemetry or translate messages to th
 GPIO defaults are placeholders. Firmware has not yet been compiled against the user's exact board.
 
 ## Research
-- docs/sw900-lithium-ii.md — exact display family and Lithium II research.
+- docs/sw900-lithium-ii.md — SW900-VA03 identity and Lithium II family research.
 - docs/no2-protocol.md — separate No.2 / China comparison only.
 - docs/protocol-research.md — JSBull TD228-2 controller research.
 - docs/architecture.md — bridge architecture and stages.
