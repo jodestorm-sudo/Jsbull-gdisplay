@@ -112,3 +112,17 @@ Never connect an unknown controller signal directly to an Arduino R3 or ESP32. E
 - SW900 packet reverse-engineering video: https://www.youtube.com/watch?v=r6fnaGhW0Wc
 - Sciwil SW900 product page (UART capability, no packet specification): https://www.sciwil.com/product/lcd-display-sw900/
 - Generic SW900 wiring manual (wire assignments vary by version): https://manuals.plus/m/541aa1af22dc46f46847ee55041443deb767b998b37512a20395eb9862f39fe2
+
+
+## Source cross-check: header comments disagree with implementation
+
+The companion EBiCS header, Inc/display_No_2.h, contains comments that do not consistently match the assignments in Src/display_No_2.c. For reverse engineering, prefer the executable assignments in the .c file and mark disputed fields as unresolved:
+
+- Header says wheel size is bytes 14–15; implementation reads bytes 7–8.
+- Header says speed maximum is byte 15; implementation reads byte 12.
+- Header comments PushAssist as byte 5 bit 2; implementation extracts bit 1.
+- Header labels Voltage_min_x10 as bytes 14–15, which agrees with the implementation.
+- Header labels the PAS magnet count as byte 18 bits 0–3, matching the implementation.
+- Header's comments and struct are not a complete formal wire specification.
+
+These discrepancies are a warning against blindly copying field offsets from comments or third-party summaries. Confirm each field by changing one display setting at a time and observing the corresponding byte in real captures.
