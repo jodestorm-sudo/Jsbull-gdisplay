@@ -10,8 +10,8 @@ struct CaptureStats { uint32_t bytes = 0; uint32_t chunks = 0; uint32_t candidat
 static CaptureStats controllerToDisplayStats, displayToControllerStats;
 static uint32_t lastReport = 0;
 
-// Experimental 14-byte SW900-family recognizer: byte 13 = XOR(bytes 0..12).
-// It validates only length/checksum; it does not decode unverified fields.
+// Candidate SW900-family 14-byte recognizer. It checks only XOR(bytes 0..12)
+// == byte 13. It does NOT establish Lithium II compatibility or decode fields.
 class Sw900Candidate14Parser {
  public:
   bool push(uint8_t value, uint8_t out[14]) {
@@ -22,7 +22,8 @@ class Sw900Candidate14Parser {
     for (size_t i = 0; i < 13; ++i) checksum ^= buffer_[i];
     if (checksum != buffer_[13]) return false;
     memcpy(out, buffer_, 14);
-    count_ = 0;
+    memmove(buffer_, buffer_ + 1, 13);
+    count_ = 13; // retain overlap so adjacent frames can be found
     return true;
   }
  private:
@@ -70,10 +71,11 @@ void setup() {
   Serial.begin(BridgeConfig::CONSOLE_BAUD);
   delay(250);
   Serial.println();
-  Serial.println(F("JSBull GDisplay Bridge - SW900/Lithium II research build"));
+  Serial.println(F("JSBull GDisplay - SW900-VA03 display-side UART capture"));
+  Serial.print(F("Display serial: ")); Serial.println(Sw900Display::SERIAL);
+  Serial.println(F("Family/manual reference: SW900-VA / Lithium II V6.03 (not packet-verified)"));
   Serial.println(F("TX DISABLED: passive receive only."));
-  Serial.println(F("Target profile: SMP900-VA03 / SW-900VA family."));
-  Serial.println(F("9600 8N1 and 14-byte XOR are candidate settings only."));
+  Serial.println(F("9600 8N1 and 14-byte XOR are candidate settings, not confirmed facts."));
   Serial.println(F("Measure signal voltage and add protection before wiring."));
 
   // Green = display RX: controller -> display.
