@@ -1,0 +1,73 @@
+# JSBull TD228-2 protocol research
+
+## Controller identification
+
+The user's controller label identifies a JSBull two-mode brushless controller with:
+- 36/42/48/52/58/60/64/72/84 V nominal options
+- 45–60 A maximum current
+- automatic 60°/120° phase-angle identification
+- 18 MOSFETs
+
+A published YC Yier TD228+TD050 manual contains a photograph whose yellow controller label visibly says JsBull and repeats those specifications. This is the closest publicly available manual located for the photographed unit.
+
+## What the published manual says
+
+Section 5.1 of the manual lists:
+- Multiple Date Meter (LCD Display): red, black, blue, green, yellow
+- Key On/Off: red/blue
+- Throttle: red/black/green
+- Hall wire plug: red/black/yellow/green/blue
+- Low-level brake: black/yellow
+- High-level brake: purple
+- Cruise: black/white
+- 3-speed: blue/black/red
+- Forward/reverse: blue/brown
+- Intelligent Recognition: white/blue
+- Anti-Alarm: red/green
+- Anti-theft Alarm Signal: orange
+- Phase Meter: orange
+
+Source: https://manuals.plus/asin/B0D9N94QXK.pdf (Section 5.1; Figure 5.1 shows the JsBull label).
+
+**Caution:** The manual's product title is YC Yier TD228+TD050, although its Figure 5.1 controller label visibly says JsBull. The user's physical harness differs from the manual's listed Multiple Data Meter colours: the user reports one yellow wire with a green stripe labelled Multiple Data Meter. The harness/manual discrepancy is unresolved. Do not assume the manual's five-wire list describes the exact harness revision.
+
+## Protocol status — not yet established
+
+No reliable public source located so far provides the JSBull TD228-2 application-layer protocol, baud rate, UART framing, packet format, checksum, or proof that the user's yellow/green-striped lead is:
+- one-way telemetry,
+- single-wire half-duplex,
+- open-drain multidrop,
+- or another signalling method.
+
+A single physical signal conductor does not by itself prove bidirectional communication. It could be receive-only, transmit-only, or bidirectional with a suitable shared-bus electrical design.
+
+Do not label this as UART, K-line, LIN, or any other protocol until measurements support that identification.
+
+## Required reverse-engineering measurements
+
+1. Confirm exact PCB revision and connector pinout from the actual controller.
+2. With the controller operating normally and no ESP32 attached, measure the meter signal's DC idle voltage using a high-impedance meter.
+3. Use a suitably rated oscilloscope or logic analyser input stage to capture the line. Confirm the analyser's voltage limits and use a divider/buffer or isolated probe as required.
+4. Capture at power-on, idle, throttle changes, brake changes, 3-speed changes, and wheel rotation. Do not command motor motion while probing exposed wiring.
+5. Determine whether the line is actively driven high/low, open-drain/open-collector, or analog.
+6. Decode bit timing and test candidate baud rates and framing only after a clean waveform is available.
+7. To test for half-duplex, determine whether the controller ever releases the line and whether it responds to a documented/observed display request. Do not inject arbitrary bytes into an operating motor controller.
+8. Separately capture the display's output using a protected interface. Establish its electrical levels and protocol independently.
+9. Only then implement a protocol adapter and enable controlled transmission.
+
+## Firmware design decision
+
+Stage 0 firmware is receive-only and deliberately has no TX pin configured. It provides two configurable UART RX capture inputs so later hardware revisions can observe two independently buffered signals.
+
+If the JSBull interface proves to be a single-wire bus, Stage 1 will add a hardware-appropriate half-duplex/open-drain interface. The ESP32 GPIO must never be connected directly until the signal voltage and driver topology are known.
+
+## Safety and functional requirements for the eventual bridge
+
+- No throttle command unless an explicit, deliberate enable condition is active.
+- Throttle output defaults to zero on boot, reset, watchdog event, or loss of either link.
+- Brake input must force throttle to zero.
+- Link-loss timeout and watchdog.
+- Validate frame length, checksum/CRC, counters, and legal ranges.
+- No replay of stale throttle or direction commands.
+- Direction changes only while stopped.
+- Separate electrical interface drivers from protocol decoders and message translation.
