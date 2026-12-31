@@ -4,6 +4,8 @@ Reverse-engineering and ESP32 bridge firmware for the JSBull TD228-2 controller 
 
 ## Current status
 
+**New research lead:** a public No.2 / China UART implementation has been found in EBiCS_Firmware. It documents a 20-byte display-to-controller frame and a 14-byte controller-to-display response, both XOR-checksummed. See [No.2 protocol research](docs/no2-protocol.md). This is a candidate protocol only; it is not yet verified against this exact JSBull controller/display pair.
+
 **Stage 0 — safe passive capture scaffold.** The exact application protocol, electrical levels, baud rate, and whether the controller meter signal is one-wire half-duplex or one-way have not yet been verified. This firmware therefore does not transmit to either device and does not drive the controller signal.
 
 The published TD228+TD050 manual shows a five-conductor "Multiple Date Meter (LCD Display)" harness (red, black, blue, green, yellow), while the physical JSBull harness reported for this project has one yellow/green-striped lead labelled "Multiple Data Meter". Treat that discrepancy as unresolved until the actual unit is measured. See [protocol research](docs/protocol-research.md).
