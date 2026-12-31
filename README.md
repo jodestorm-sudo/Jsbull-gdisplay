@@ -15,8 +15,10 @@ Lithium II is not assumed to be generic No.2 / China. The manual confirms UART b
 - Captures controller-to-display traffic on green/display RX.
 - Captures display-to-controller traffic on yellow/display TX.
 - Uses 9600 8N1 as a configurable candidate.
-- Recognises candidate 14-byte XOR-valid packets on controller-to-display traffic only.
+- Probes for candidate 14-byte XOR-valid packets on controller-to-display traffic.
+- Probes for candidate 20-byte XOR-valid packets on display-to-controller traffic (the EBiCS No.2 comparison frame length).
 - Logs raw bytes from both UART directions and candidate frames.
+- Candidate XOR matches are diagnostic clues only; they do not prove the display uses No.2 or decode Lithium II.
 - Keeps all transmission disabled.
 
 It does not yet decode verified Lithium II telemetry or translate messages to the JSBull controller. No exact packet-field map has been verified for this display revision.
