@@ -84,3 +84,19 @@ See [No.2 protocol research](no2-protocol.md) for the packet-level findings. In 
 Miha Electron's SW900 reverse-engineering video independently reports 9600 baud, 14-byte controller-to-display packets and XOR checksum. An ESP32 sniffer project also maps No.2 as a common S866/SW900-family dialect and cites the EBiCS implementation.
 
 **Compatibility is not confirmed for this JSBull TD228-2 or the user's exact display.** The No.2 protocol is now a strong candidate to test, not a proven match. The actual controller meter harness has a reported single yellow/green-striped conductor, unlike the usual separate display RX/TX pair. This electrical discrepancy must be resolved before any active bridge is built.
+
+
+## Display research correction — SMP900-VA03 / SW-900VA Lithium II
+
+The target display is now identified from prior user-provided model information as SMP900-VA03, an SW900-VA-family display. The closest matching manufacturer manual is SCWIL SW-900VA, Protocol: Lithium II, V6.03. It documents a five-wire UART connector:
+- Red VCC
+- Blue K/electric lock
+- Black GND
+- Green display RX (controller to display)
+- Yellow display TX (display to controller)
+
+This is a stronger match than the generic No.2 / China candidate discussed above. Do not treat Lithium II as No.2 / China; byte compatibility has not been established. See docs/sw900-lithium-ii.md.
+
+The manual confirms UART by default but does not specify baud or packet structure. The 9600 baud / 14-byte XOR recognizer now in firmware is based on Miha Electron's separate SW900 reverse-engineering video and is explicitly experimental until captures from the user's actual display confirm it. The display's rear serial label includes a two-digit protocol code in the field shown as "111 22 333333 555 6666 36V"; obtain that code to narrow the exact variant.
+
+The JSBull controller-side meter connection remains a separate unresolved electrical/protocol problem. Do not infer that the controller uses the display's same 5-wire UART just because the display connector has five wires.
