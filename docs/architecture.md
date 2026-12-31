@@ -6,19 +6,23 @@
 3. Protocol codecs — device-specific framing, commands, checksums and field decoding.
 4. Semantic bridge — map verified display actions and controller telemetry into typed values.
 
-## Current display profile
-Target is the user's SMP900-VA03, in the SW900-VA family. The closest manufacturer manual identifies SCWIL SW-900VA, Protocol: Lithium II, V6.03, with a five-wire UART connector. Exact byte-level Lithium II protocol remains unpublished in the manual.
+## Current display identity
+The user's physical rear label reads:
+- Model: SW900-VA03
+- Serial: 250707ESK002D
+
+The closest manufacturer manual located is SCWIL SW-900VA, Protocol: Lithium II, V6.03, with a five-wire UART connector. This supports an SW900-VA family target, but does not prove the exact packet-level firmware variant. The manual does not publish the byte protocol.
 
 ## Current implementation
 Stage 0 passive capture:
 - Independent RX capture for controller-to-display (green/display RX) and display-to-controller (yellow/display TX).
 - Candidate 9600 8N1.
-- Experimental 14-byte XOR recognizer on controller-to-display traffic.
-- Raw capture remains visible.
+- Experimental 14-byte XOR recognizer on controller-to-display traffic only.
+- Raw capture remains visible on both directions.
 - No TX pins configured; no active bridge behaviour.
 
 ## Protocol separation
-SW900 / Lithium II is the target display family/protocol label.
+SW900-VA / Lithium II is the target display family/manual label.
 No.2 / China is a different protocol family described in EBiCS_Firmware. It remains a comparison reference only; do not assume compatibility.
 
 ## Next stages
