@@ -71,3 +71,16 @@ If the JSBull interface proves to be a single-wire bus, Stage 1 will add a hardw
 - No replay of stale throttle or direction commands.
 - Direction changes only while stopped.
 - Separate electrical interface drivers from protocol decoders and message translation.
+
+
+## New public protocol findings — No.2 / China UART
+
+See [No.2 protocol research](no2-protocol.md) for the packet-level findings. In brief, EBiCS_Firmware contains a concrete No.2 implementation:
+- Display → controller: 20-byte frame, XOR checksum in byte 19.
+- Controller → display: 14-byte frame, XOR checksum in byte 13.
+- Display frame carries assist level, throttle mode, light/push-assist/zero-start flags, wheel size, PAS settings, speed limit, current limit, minimum voltage, PAS magnet count and cruise flag.
+- Controller frame carries error, brake state, current in 0.1 A units and wheel revolution period in milliseconds.
+
+Miha Electron's SW900 reverse-engineering video independently reports 9600 baud, 14-byte controller-to-display packets and XOR checksum. An ESP32 sniffer project also maps No.2 as a common S866/SW900-family dialect and cites the EBiCS implementation.
+
+**Compatibility is not confirmed for this JSBull TD228-2 or the user's exact display.** The No.2 protocol is now a strong candidate to test, not a proven match. The actual controller meter harness has a reported single yellow/green-striped conductor, unlike the usual separate display RX/TX pair. This electrical discrepancy must be resolved before any active bridge is built.
