@@ -17,8 +17,10 @@ The closest manufacturer manual located is SCWIL SW-900VA, Protocol: Lithium II,
 Stage 0 passive capture:
 - Independent RX capture for controller-to-display (green/display RX) and display-to-controller (yellow/display TX).
 - Candidate 9600 8N1.
-- Experimental 14-byte XOR recognizer on controller-to-display traffic only.
+- Experimental 14-byte XOR candidate probe on controller-to-display traffic.
+- Experimental 20-byte XOR candidate probe on display-to-controller traffic, added to test the EBiCS No.2 comparison hypothesis.
 - Raw capture remains visible on both directions.
+- Candidate matches are diagnostics only; they do not identify Lithium II or establish byte meanings.
 - No TX pins configured; no active bridge behaviour.
 
 ## Protocol separation
