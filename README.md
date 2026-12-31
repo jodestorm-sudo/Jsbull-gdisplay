@@ -1,65 +1,39 @@
 # JSBull GDisplay Bridge
 
-Reverse-engineering and ESP32 bridge firmware for the JSBull TD228-2 controller interface.
+ESP32 firmware development project for the JSBull TD228-2 controller and the user's SMP900-VA03 / SW900-VA-family display.
 
-## Current status
+## Target display
+The display is identified as SMP900-VA03. The closest matching manufacturer manual is SCWIL SW-900VA, Protocol: Lithium II, V6.03. See docs/sw900-lithium-ii.md.
 
-**New research lead:** a public No.2 / China UART implementation has been found in EBiCS_Firmware. It documents a 20-byte display-to-controller frame and a 14-byte controller-to-display response, both XOR-checksummed. See [No.2 protocol research](docs/no2-protocol.md). This is a candidate protocol only; it is not yet verified against this exact JSBull controller/display pair.
+Lithium II is not assumed to be generic No.2 / China. The manual confirms UART by default but does not publish packet framing or baud. The 9600 baud / 14-byte XOR evidence comes from a separate SW900 reverse-engineering project and remains a candidate pending capture from this exact display.
 
-**Stage 0 — safe passive capture scaffold.** The exact application protocol, electrical levels, baud rate, and whether the controller meter signal is one-wire half-duplex or one-way have not yet been verified. This firmware therefore does not transmit to either device and does not drive the controller signal.
+## Firmware status
+- Captures controller-to-display traffic on green/display RX.
+- Captures display-to-controller traffic on yellow/display TX.
+- Uses 9600 8N1 as a configurable candidate.
+- Recognises candidate 14-byte XOR-valid packets on controller-to-display traffic.
+- Logs raw bytes and candidate frames.
+- Keeps all transmission disabled.
 
-The published TD228+TD050 manual shows a five-conductor "Multiple Date Meter (LCD Display)" harness (red, black, blue, green, yellow), while the physical JSBull harness reported for this project has one yellow/green-striped lead labelled "Multiple Data Meter". Treat that discrepancy as unresolved until the actual unit is measured. See [protocol research](docs/protocol-research.md).
+It does not yet decode verified Lithium II telemetry or translate messages to the JSBull controller. No exact packet-field map has been verified for this display revision.
 
 ## Hardware safety
-
-- Do **not** connect controller battery voltage to an ESP32.
-- Do **not** connect an unknown signal directly to an ESP32 GPIO.
-- Measure signal voltage and determine whether it is push-pull, open-collector/open-drain, or another electrical layer before attaching the interface.
-- Use a suitably rated divider/buffer/transceiver; a divider alone is not a substitute for an appropriate bus driver.
-- Share signal ground only after checking the system grounding and isolation requirements.
-- Initial capture is receive-only. TX is intentionally not implemented.
+- Red is display VCC and may be 24–72 V; never connect it to an ESP32.
+- Blue is K/electric-lock; do not connect it to a GPIO.
+- Black is ground.
+- Green is display RX (controller to display).
+- Yellow is display TX (display to controller).
+- Measure green/yellow signal levels and determine output topology before attaching an MCU. Use suitable protection/buffering or isolation.
+- RX-only capture; no TX is enabled.
 
 ## Build
+    pio run -e esp32dev
+    pio run -e esp32-s3-devkitc-1
 
-Install PlatformIO, then:
+GPIO defaults are placeholders. Firmware has not yet been compiled against the user's exact board.
 
-```sh
-pio run -e esp32dev
-pio run -e esp32-s3-devkitc-1
-```
-
-Flash:
-
-```sh
-pio run -e esp32dev -t upload
-pio device monitor
-```
-
-Set the actual GPIO pins and baud rates in `include/bridge_config.h` after the electrical interface is measured. Defaults are placeholders and must not be connected to live hardware as-is.
-
-## Capture output
-
-The USB serial console emits records such as:
-
-```
-[123456 ms] CTRL_RX baud=9600 data= A5 01 02 ...
-[123789 ms] DISPLAY_RX baud=9600 data= 55 10 ...
-```
-
-The baud rate is a configurable starting point, not a claim about either device. Capture at several candidate rates and compare results.
-
-## Roadmap
-
-1. Identify the exact controller PCB/harness revision and signal electrical characteristics.
-2. Capture controller-side traffic passively and determine baud/framing/idle polarity.
-3. Capture display-side traffic independently.
-4. Decode packet framing, command IDs, checksums, counters, and timing.
-5. Implement protocol adapters and a translation layer.
-6. Enable transmission only after a verified protocol and safe output stage exist.
-7. Add failsafe behaviour: throttle command defaults to zero, watchdog, link-loss timeout, and explicit enable interlock.
-
-## Repository structure
-
-- `src/main.cpp` — passive serial capture firmware.
-- `include/bridge_config.h` — board pins and capture settings.
-- `docs/protocol-research.md` — sourced facts and unresolved questions.
+## Research
+- docs/sw900-lithium-ii.md — exact display family and Lithium II research.
+- docs/no2-protocol.md — separate No.2 / China comparison only.
+- docs/protocol-research.md — JSBull TD228-2 controller research.
+- docs/architecture.md — bridge architecture and stages.
