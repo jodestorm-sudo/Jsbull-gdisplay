@@ -1,60 +1,29 @@
 # Architecture and development stages
 
 ## Layer separation
+1. Board support — GPIO, UART peripherals, timers, watchdog.
+2. Electrical transport — protected UART RX/TX or bus-specific transceiver.
+3. Protocol codecs — device-specific framing, commands, checksums and field decoding.
+4. Semantic bridge — map verified display actions and controller telemetry into typed values.
 
-The bridge will be divided into four independent layers:
+## Current display profile
+Target is the user's SMP900-VA03, in the SW900-VA family. The closest manufacturer manual identifies SCWIL SW-900VA, Protocol: Lithium II, V6.03, with a five-wire UART connector. Exact byte-level Lithium II protocol remains unpublished in the manual.
 
-1. **Board support** — GPIO, UART peripherals, timers, watchdog. Keep board-specific pin choices in configuration.
-2. **Electrical transport** — ordinary UART RX/TX, single-wire open-drain/half-duplex, or a transceiver-backed bus. This layer owns safe pin direction and bus turnaround.
-3. **Protocol codecs** — parse and generate device-specific frames. No assumptions about baud rate, packet layout, or checksum are allowed until captured.
-4. **Semantic bridge** — map display actions and controller telemetry into common typed values (power, speed, battery, brake, assist level, faults).
+## Current implementation
+Stage 0 passive capture:
+- Independent RX capture for controller-to-display (green/display RX) and display-to-controller (yellow/display TX).
+- Candidate 9600 8N1.
+- Experimental 14-byte XOR recognizer on controller-to-display traffic.
+- Raw capture remains visible.
+- No TX pins configured; no active bridge behaviour.
 
-## Common message model (planned)
+## Protocol separation
+SW900 / Lithium II is the target display family/protocol label.
+No.2 / China is a different protocol family described in EBiCS_Firmware. It remains a comparison reference only; do not assume compatibility.
 
-The bridge will use typed internal events rather than forwarding raw bytes blindly:
-
-- `DisplayPowerRequest`
-- `AssistLevelRequest`
-- `SpeedLimitRequest`
-- `DirectionRequest`
-- `CruiseRequest`
-- `BrakeState`
-- `VehicleSpeed`
-- `BatteryState`
-- `ControllerFault`
-
-Each protocol adapter will explicitly declare which messages it supports. Unsupported commands must be rejected, not silently approximated.
-
-## Stage plan
-
-### Stage 0 — passive capture (committed)
-
-Two RX-only UART capture channels. No output drivers or controller commands.
-
-### Stage 1 — electrical identification
-
-Add an interface only after the signal is measured. Candidate options:
-- protected logic-level UART input/output,
-- open-drain single-wire transceiver,
-- half-duplex single-wire driver with explicit turnaround,
-- isolated interface if grounding or common-mode conditions require it.
-
-### Stage 2 — protocol decoder
-
-Implement framing, packet validation, checksums, sequence handling, and telemetry extraction. Include captured test vectors.
-
-### Stage 3 — translation
-
-Translate only verified semantics between the two protocols. Preserve safe defaults and reject unknown commands.
-
-### Stage 4 — controlled output
-
-Add TX only after protocol validation on a bench setup with the motor mechanically disabled or safely unloaded. Keep throttle inhibited by hardware and firmware during initial tests.
-
-## Portability
-
-The code uses Arduino-ESP32 HardwareSerial and PlatformIO board environments for:
-- generic ESP32 DevKit (ESP32-WROOM-32 class)
-- ESP32-S3 DevKitC-1
-
-Additional ESP32 boards can be added by changing the PlatformIO board ID and GPIO configuration. A non-ESP32 board such as the user's mentioned "U3R" needs its exact manufacturer/model before a valid PlatformIO target and UART pin mapping can be selected.
+## Next stages
+Stage 1 — measure signal voltage, idle level, polarity and driver topology; add protected interfaces only after measurement.
+Stage 2 — capture real packets in both directions. Confirm packet boundaries, baud/framing, checksum and byte meanings. Add captured test vectors and unit tests.
+Stage 3 — determine the JSBull controller-side protocol independently. Reconcile the reported single yellow/green-striped meter lead with the related manual's five-wire meter connection.
+Stage 4 — translate only verified semantics. Reject unsupported commands.
+Stage 5 — enable TX only after protocol validation on a bench with the motor disabled or safely unloaded. Throttle defaults to zero on boot, reset, watchdog event or link loss. Brake inhibits throttle. Use link-loss timeout, watchdog and explicit enable interlock.
